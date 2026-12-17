@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delivery Service — веб-интерфейс</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <h1>Delivery Service</h1>
+    <span id="health" class="badge badge-unknown">проверка…</span>
+    <a class="docs-link" href="/docs" target="_blank">Swagger /docs</a>
+  </header>
+
+  <main>
+    <!-- Регистрация посылки -->
+    <section class="card">
+      <h2>Регистрация посылки <code>POST /parcels</code></h2>
+      <form id="register-form" class="form-row">
+        <label>Название <input name="name" required maxlength="200" value="Тестовая посылка"></label>
+        <label>Вес, кг <input name="weight" type="number" step="0.001" min="0.001" max="20" required value="1.5"></label>
+        <label>Тип <select name="type_id" class="parcel-types" required></select></label>
+        <label>Стоимость, $ <input name="content_value_usd" type="number" step="0.01" min="0.01" max="1000" required value="100"></label>
+        <button type="submit">Зарегистрировать</button>
+      </form>
+      <pre class="result" id="register-result" hidden></pre>
+      <p class="hint">Посылка попадает в очередь RabbitMQ — в списке появится через секунду, стоимость доставки воркер рассчитает автоматически.</p>
+    </section>
+
+    <!-- Список посылок -->
+    <section class="card">
+      <h2>Мои посылки <code>GET /parcels</code></h2>
+      <div class="form-row">
+        <label>Тип <select id="filter-type" class="parcel-types"><option value="">все</option></select></label>
+        <label>Стоимость доставки
+          <select id="filter-cost">
+            <option value="">все</option>
+            <option value="true">рассчитана</option>
+            <option value="false">не рассчитана</option>
+          </select>
+        </label>
+        <button id="refresh-parcels" type="button">Обновить</button>
+      </div>
+      <table id="parcels-table">
+        <thead>
+          <tr><th>Название</th><th>Вес</th><th>Тип</th><th>Содержимое, $</th><th>Доставка, ₽</th><th>Компания</th><th>ID</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="pager">
+        <button id="page-prev" type="button">← Назад</button>
+        <span id="page-info"></span>
+        <button id="page-next" type="button">Вперёд →</button>
+      </div>
+    </section>
+
+    <!-- Посылка по id + привязка компании -->
+    <section class="card">
+      <h2>Посылка по ID <code>GET /parcels/{id}</code></h2>
+      <div class="form-row">
+        <label>ID посылки <input id="parcel-id" size="38" placeholder="uuid"></label>
+        <button id="get-parcel" type="button">Показать</button>
+        <label>ID компании <input id="company-id" type="number" min="1" value="42"></label>
+        <button id="bind-company" type="button">Привязать <code>POST /parcels/{id}/bind</code></button>
+      </div>
+      <pre class="result" id="parcel-result" hidden></pre>
+    </section>
+
+    <!-- Ручной расчёт + статистика -->
+    <section class="card">
+      <h2>Расчёт и статистика</h2>
+      <div class="form-row">
+        <button id="run-calculation" type="button">Запустить расчёт <code>POST /tasks/calculate-delivery-cost</code></button>
+        <label>День (UTC) <input id="stats-day" type="date"></label>
+        <button id="get-stats" type="button">Статистика <code>GET /stats/delivery-costs</code></button>
+      </div>
+      <pre class="result" id="ops-result" hidden></pre>
+    </section>
+
+    <!-- RAG-помощник -->
+    <section class="card">
+      <h2>Помощник поддержки <code>POST /support/ask</code></h2>
+      <form id="ask-form" class="form-column">
+        <textarea name="question" rows="2" required maxlength="2000"
+          placeholder="Например: Какие ограничения на вес посылки?"></textarea>
+        <button type="submit">Спросить</button>
+      </form>
+      <div class="result" id="ask-result" hidden></div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# Git
+.git/
+.gitignore
+
+# Секреты и окружение
+.env
+*/.env
+**/.env
+!.env-example
+.venv/
+venv/
+.poetry/
+
+# Документация (в образ не нужна)
+*.md
+!README.md
+
+# Логи и кэши
+*.log
+logs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# IDE и ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Docker-файлы (не участвуют в сборке образа)
+Dockerfile
+docker-compose.yml
+.dockerignore
+.pre-commit-config.yaml

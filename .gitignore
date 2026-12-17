@@ -1,0 +1,29 @@
+# --- Секреты и конфигурация ---
+.env
+*/.env
+**/.env
+!.env-example
+
+# --- Виртуальные окружения и инструменты ---
+.venv/
+venv/
+.poetry/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# --- Логи ---
+*.log
+logs/
+
+# --- IDE и ОС ---
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
