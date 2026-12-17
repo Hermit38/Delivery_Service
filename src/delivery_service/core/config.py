@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     # --- Приложение (несекретные, с дефолтами) ---
     debug: bool = False
     log_level: str = "info"
-    secret_key: str 
+    secret_key: str
 
     # --- PostgreSQL (обязательные) ---
     postgres_user: str
@@ -73,7 +73,7 @@ class Settings(BaseSettings):
     cbr_url: str = "https://www.cbr-xml-daily.ru/daily_json.js"
     exchange_rate_ttl_seconds: int = Field(default=3600, ge=60)
     cost_calculation_enabled: bool = True
-    cost_calculation_interval_seconds: int = Field(default=300, ge=10) 
+    cost_calculation_interval_seconds: int = Field(default=300, ge=10)
     cost_calculation_batch_size: int = Field(default=500, ge=1, le=10000)
 
 
