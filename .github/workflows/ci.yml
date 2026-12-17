@@ -1,0 +1,58 @@
+# CI: линтер + тесты на каждый push и pull request (План.md п. 41).
+# Тесты интеграционные: инфраструктура поднимается тем же docker-compose,
+# что и локально; тестовая БД/очередь/коллекции изолируются в conftest.py.
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  lint:
+    name: Линтер (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/ruff-action@v3
+        with:
+          version: "0.17.6"
+
+      - run: ruff check --output-format=github src/ tests/
+      - run: ruff format --check src/ tests/
+
+  test:
+    name: Тесты (pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Подготовить .env из шаблона
+        run: cp .env-example .env
+
+      - name: Поднять инфраструктуру (db, redis, rabbitmq, mongo, qdrant)
+        run: docker compose up -d --wait db redis rabbitmq mongo qdrant
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Установить poetry
+        run: pipx install poetry
+
+      - name: Кэш зависимостей poetry
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ runner.os }}-venv-${{ hashFiles('poetry.lock') }}
+
+      - name: Установить зависимости
+        run: poetry install --no-interaction
+
+      - name: Кэш модели эмбеддингов
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/fastembed
+          key: ${{ runner.os }}-fastembed-${{ hashFiles('.env-example') }}
+
+      - name: Прогнать тесты
+        run: poetry run pytest -q
